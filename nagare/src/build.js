@@ -80,7 +80,7 @@ const J=x=>JSON.stringify(x).replace(/<\//g,"<\\/");
 const js=[`const AUDIO=${J(A.packs)}, AUDIO_V=${J(A.v)};`,
  `const TERMS={\n${Object.entries(TERMS).map(([k,t])=>J(k)+":"+J(t)).join(",\n")}\n};`,
  `let UNITS=[\n${UNITS.map(J).join(",\n")}\n];`,
- `/* 体験版では、旧サイトと同じく単元15までにする */\ntry{if(parseInt(localStorage.getItem("gamba_demo_start"),10))UNITS=UNITS.filter(u=>u.no<=15)}catch(e){}`,
+ `/* 体験版と、デモページから ?demo つきで開いたときは、単元15までにする */\n{let demo=new URLSearchParams(location.search).has("demo");try{demo=demo||!!parseInt(localStorage.getItem("gamba_demo_start"),10)}catch(e){}if(demo)UNITS=UNITS.filter(u=>u.no<=15)}`,
  rd("land.js"),rd("sd.js"),rd("extra.js"),rd("app.js")].join("\n");
 fs.writeFileSync(path.join(OUT,"index.html"),rd("index.template.html").replace("/*CSS*/",()=>rd("style.css")+rd("extra.css")).replace("/*JS*/",()=>js));
 console.log("単元",UNITS.length,"語句",Object.keys(TERMS).length,"問題",UNITS.map(v=>v.quiz.length).join(","));
