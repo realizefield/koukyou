@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公共 流れでわかる公共</title>
+<meta name="claude:search" content="高校生・高認受験生向けの「公共」の学習ページ。全29単元をやさしい説明文で読み、青シートで重要語句を隠して覚え、年表・地図・4択テストで確かめる。需要と供給のグラフを指で動かせて、四国めたん（VOICEVOX）の音声解説が付いている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- このファイルは nagare/src/build.js がつくります。直すときは src の中を直してください -->
+<script src="https://realizefield.github.io/gamba-kounin-seito/gamba-demo-guard.js"></script>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>公共 流れでわかる公共</h1>
+  <p class="lead">高校生・高認受験生向け。やさしい文で流れをつかみ、青シートで隠して覚え、4択で確かめる。わからない言葉はタップ！</p>
+  <div class="headlinks"><button type="button" data-act="record">学習記録</button><a href="https://realizefield.github.io/koukyou/">これまでの公共（旧サイト）</a></div>
+  <nav class="units" id="units" role="tablist" aria-label="単元"></nav>
+</div></header>
+<div class="wrap">
+  <nav class="modes" id="modes" role="tablist" aria-label="学習モード"></nav>
+  <main id="main"></main>
+  <footer>江原予備校<br>音声：VOICEVOX:四国めたん</footer>
+</div>
+<div class="fab" id="fab">
+  <button class="sub hide" id="openAll">ぜんぶめくる</button>
+  <button class="main" id="sheetBtn">青シート OFF</button>
+  <button class="mini" data-act="mini">ミニテスト</button>
+</div>
+<div class="pop" id="pop" role="dialog" aria-modal="true"><div class="sheetbox" id="popBox"></div></div>
+<div class="toast" id="toast"></div>
+<div class="vo" id="vo" role="dialog" aria-modal="true" aria-label="音声解説"><div class="voin" id="voin"></div></div>
+<script>
+/*JS*/
+</script>
+<script src="https://realizefield.github.io/gamba-kounin-seito/gamba-ai.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+/* ===== 公共で追加した部品 ===== */
+.metan{display:inline-grid;place-items:center;background:var(--fill);color:#fff;border-radius:999px;font-size:12px;font-weight:900;padding:2px 10px;margin-right:8px;vertical-align:middle;line-height:1.6}
+.gm{font-style:normal;font-size:11px;font-weight:900;background:#fff;color:#1657c4;border-radius:6px;padding:0 5px}
+.graderow b{display:block;margin-bottom:8px}
+.speaking{background:var(--skybg)}
+.headlinks{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:14px;margin:0 0 12px}.headlinks a,.headlinks button{color:#fff;font-weight:700;background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.chip.制度{background:light-dark(#e7e9fb,#262a4a);color:light-dark(#3f46a8,#aab1ff)}
+.fig2 figcaption{color:var(--main);font-size:17px;margin-bottom:4px}
+.figsvg{display:block;width:100%;min-width:500px;height:auto}
+.figsvg text{font:700 17px/1 inherit;font-family:inherit;fill:var(--ink)}.figsvg .s{font-size:14px;font-weight:500}
+.fb1 rect{fill:var(--mainbg);stroke:var(--main);stroke-width:2}.fb1.hot rect{fill:var(--fill)}.fb1.hot text{fill:#fff}
+.fb1[data-k],.figsvg .tap{cursor:pointer}.figsvg .tap{fill:var(--main);text-decoration:underline}
+.figsvg [tabindex]:focus-visible{outline:3px solid var(--gold)}
+.grp{fill:none;stroke:var(--line);stroke-width:2}.arw,.lnk{stroke:var(--sub);stroke-width:2;fill:none}.ahd{fill:var(--sub)}
+.sl{display:grid;gap:2px;font-weight:700;font-size:14.5px;line-height:1.5}.sl input{width:100%;min-height:36px;accent-color:var(--fill);margin:0}.sl b{font-size:24px;color:var(--main)}
+.sls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px;margin:8px 0}
+#sdSvg{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0 6px;user-select:none;-webkit-user-select:none}
+#sdSvg .t{font-size:17px;font-weight:700;fill:var(--ink)}#sdSvg .n{font-size:15px;fill:var(--sub)}
+#sdSvg .ax{stroke:var(--ink);stroke-width:2.5}#sdSvg .gr{stroke:var(--line)}
+#sdSvg .cv{stroke-width:6;stroke-linecap:round}#sdSvg .cv.d{stroke:var(--main)}#sdSvg .cv.s{stroke:var(--green)}
+#sdSvg .old{stroke-width:2.5;stroke-dasharray:6 7;opacity:.55}#sdSvg .old.d{stroke:var(--main)}#sdSvg .old.s{stroke:var(--green)}
+#sdSvg .lb{font-size:19px;font-weight:900;paint-order:stroke;stroke:var(--paper);stroke-width:6px}#sdSvg .lb.d{fill:var(--main)}#sdSvg .lb.s{fill:var(--green)}
+#sdSvg .pr{stroke:var(--gold);stroke-width:3;stroke-dasharray:3 5}#sdSvg .ph rect{fill:var(--goldfill)}#sdSvg .ph text{fill:#fff;font-size:17px;font-weight:900}
+#sdSvg .hit{stroke:transparent;stroke-width:40;cursor:ew-resize;touch-action:none}#sdSvg .hit.v{stroke-width:26}#sdSvg .v,#sdSvg .ph{cursor:ns-resize;touch-action:none}
+#sdSvg .dp{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:4 4}#sdSvg .eq{fill:var(--ink);pointer-events:none}#sdSvg .oe{fill:none;stroke:var(--sub);stroke-width:2;pointer-events:none}
+#sdSvg .gap.over{fill:var(--green);opacity:.4}#sdSvg .gap.short{fill:var(--ng);opacity:.4}
+.sdread{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px}.sdread b{font-size:19px}.sdread .d{color:var(--main)}.sdread .s{color:var(--green)}
+.sdmsg{background:var(--paper);border:2px solid var(--main);border-radius:14px;padding:10px 14px;margin:8px 0;min-height:5.4em;font-size:16px;line-height:1.75}
+.sdh{font-weight:900;margin:12px 0 6px!important}.sdbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+.kwh{font-size:19px;font-weight:900;text-align:center;border-radius:12px;padding:8px;margin:8px 0;background:var(--paper)}.kwh.hi{background:var(--mainbg)}.kwh.lo{background:var(--goldbg)}
+.rsx{color:var(--main);text-decoration:underline;cursor:pointer}
+.kwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.kwg div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.6}.kwg small,.kwg span{display:block;font-size:14px}.kwg b{font-size:25px;color:var(--main)}
+.qexp{white-space:pre-line}
+footer{text-align:center;font-size:13px;color:var(--sub);padding:18px 0 40px;line-height:1.9}footer a{color:var(--main)}
