@@ -220,13 +220,13 @@ th{background:var(--mainbg);color:var(--main);font-weight:700}
 .qexp{white-space:pre-line}
 footer{text-align:center;font-size:13px;color:var(--sub);padding:18px 0 40px;line-height:1.9}footer a{color:var(--main)}
 
-/* テキスト・確認テストのボタン */
+/* テキスト・確認テスト・解答のボタン */
 .prints h3{margin-top:0}.prints small{font-size:13px;font-weight:500;color:var(--sub);margin-left:8px}
 .pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 28px;margin-bottom:12px}
-.prow{display:flex;align-items:center;gap:8px;margin:8px 0}.prow b{flex:1;min-width:5.5em}
-.prow .btn,.prints a.btn,#popBox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.prow .btn{flex:none;min-width:72px}
+.prow{display:flex;align-items:center;gap:8px;margin:8px 0}.prow b{flex:1;min-width:5.5em;line-height:1.4}.pans b{font-weight:500}.pans+.prow{margin-top:16px}
+.prow .btn,.prints a.btn,#popBox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.prow .btn{flex:none;min-width:68px}
 #popBox .prints section{border-top:1px solid var(--line);padding:12px 0 6px}#popBox .prints h5{margin:0;font-size:16px;color:var(--main)}
-.pclose{position:sticky;bottom:0;justify-content:flex-end;background:var(--paper);padding:8px 0}
+.pclose{position:sticky;bottom:-22px;justify-content:flex-end;background:var(--paper);padding:8px 0 22px}
 .phelp{line-height:1.9;padding-left:1.4em}
 #printFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0}
 
@@ -1029,19 +1029,19 @@ function sdQuiz(){const z=sdS.quiz,q=SDQUIZ[z.i];
   `<div class="mtq"><p class="q">予想 ${z.i+1}. ${esc(q.q)}</p><div class="choices">${q.c.map((c,j)=>`<button data-sd="ans" data-j="${j}" class="${z.ans==null?"":j===q.a?"ok":j===z.ans?"ng":""}" ${z.ans!=null?"disabled":""}><b>${"アイウ"[j]}</b>${esc(c)}</button>`).join("")}</div>${z.ans!=null?`<div class="fb ${z.ans===q.a?"ok":"ng"}"><strong>${z.ans===q.a?"⭕ 正解！":"✖ 正解は「"+esc(q.c[q.a])+"」"}</strong><br>${esc(q.e)}　上のグラフの動きも見てみよう。</div><button class="btn fill" data-sd="qnext">${z.i+1<SDQUIZ.length?"次の予想へ":"結果を見る"}</button>`:""}</div>`}
 
 /* ===== テキスト・確認テストのPDF（print/ は src/make_print.py でつくる） ===== */
-const PRINTS=[["t","テキスト"],["k","確認テスト"]];
+const PRINTS=[["t","テキスト"],["ta","テキストの解答"],["k","確認テスト"],["ka","確認テストの解答"]];
 const PARTS=[{id:"rinri",n:"倫理",a:1,b:9},{id:"seikei",n:"政治・経済",a:10,b:29}];
 const partRange=p=>`単元${p.a}〜${p.b}`;
 /* 体験版で開けない単元がふくまれる部分は出さない */
 const partOpen=p=>UNITS.some(u=>u.no===p.b);
 function printRows(id,name){return PRINTS.map(([k,n])=>{const f=`print/${k}${id}.pdf`,label=`${name}の${n}`;
-  return `<div class="prow"><b>${n}</b><a class="btn" href="${f}" target="_blank" rel="noopener" aria-label="${label}を閲覧">閲覧</a><button class="btn fill" data-act="print" data-f="${f}" aria-label="${label}を印刷">印刷</button></div>`}).join("")}
+  return `<div class="prow${k.length>1?" pans":""}"><b>${n}</b><a class="btn" href="${f}" target="_blank" rel="noopener" aria-label="${label}を閲覧">閲覧</a><button class="btn fill" data-act="print" data-f="${f}" aria-label="${label}を印刷">印刷</button></div>`}).join("")}
 const unitPrints=u=>printRows(pad(u.no),"単元"+u.no);
 const partPrints=p=>printRows("-"+p.id,p.n+"（"+partRange(p)+"）");
 function printCard(u){const p=PARTS.find(p=>u.no>=p.a&&u.no<=p.b);
   return `<section class="card prints"><div class="pcols"><div><h3>単元${u.no}のプリント</h3>${unitPrints(u)}</div>${partOpen(p)?`<div><h3>${p.n}のまとめ<small>${partRange(p)}</small></h3>${partPrints(p)}</div>`:""}</div><button class="btn ghost" data-act="prints">全単元のプリント一覧</button></section>`}
 function openPrints(){
-  $("#popBox").innerHTML=`<h4 style="font-size:22px">テキスト・確認テスト</h4><p class="rd">「閲覧」は画面で見る、「印刷」は紙に出すボタンです。A4の大きさです。</p>
+  $("#popBox").innerHTML=`<h4 style="font-size:22px">テキスト・確認テスト・解答</h4><p class="rd">「閲覧」は画面で見る、「印刷」は紙に出すボタンです。A4の大きさです。</p>
   <div class="prints">${PARTS.filter(partOpen).map(p=>`<section><h5>${p.n}のまとめ<small>${partRange(p)}</small></h5>${partPrints(p)}</section>`).join("")}${UNITS.map(u=>`<section><h5>単元${u.no}　${esc(u.title)}</h5>${unitPrints(u)}</section>`).join("")}</div>
   <div class="row pclose"><button class="btn fill" data-act="close">とじる</button></div>`;
   $("#pop").classList.add("on");$("#popBox").scrollTop=0}
