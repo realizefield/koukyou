@@ -220,13 +220,23 @@ th{background:var(--mainbg);color:var(--main);font-weight:700}
 .qexp{white-space:pre-line}
 footer{text-align:center;font-size:13px;color:var(--sub);padding:18px 0 40px;line-height:1.9}footer a{color:var(--main)}
 
+/* テキスト・確認テストのボタン */
+.prints h3{margin-top:0}.prints small{font-size:13px;font-weight:500;color:var(--sub);margin-left:8px}
+.pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 28px;margin-bottom:12px}
+.prow{display:flex;align-items:center;gap:8px;margin:8px 0}.prow b{flex:1;min-width:5.5em}
+.prow .btn,.prints a.btn,#popBox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.prow .btn{flex:none;min-width:72px}
+#popBox .prints section{border-top:1px solid var(--line);padding:12px 0 6px}#popBox .prints h5{margin:0;font-size:16px;color:var(--main)}
+.pclose{position:sticky;bottom:0;justify-content:flex-end;background:var(--paper);padding:8px 0}
+.phelp{line-height:1.9;padding-left:1.4em}
+#printFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0}
+
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1>公共 流れでわかる公共</h1>
   <p class="lead">高校生・高認受験生向け。やさしい文で流れをつかみ、青シートで隠して覚え、4択で確かめる。わからない言葉はタップ！</p>
-  <div class="headlinks"><button type="button" data-act="record">学習記録</button></div>
+  <div class="headlinks"><button type="button" data-act="record">学習記録</button><button type="button" data-act="prints">テキスト・確認テスト</button></div>
   <nav class="units" id="units" role="tablist" aria-label="単元"></nav>
 </div></header>
 <div class="wrap">
@@ -1018,6 +1028,36 @@ function sdQuiz(){const z=sdS.quiz,q=SDQUIZ[z.i];
   $("#sdQuiz").innerHTML=!q?`<div class="fb ok"><strong>${SDQUIZ.length}問中 ${z.ok}問 正解！</strong><br>グラフを動かしながら、何度でもためしてみよう。</div><button class="btn secmini" data-sd="quiz">もう一度</button>`:
   `<div class="mtq"><p class="q">予想 ${z.i+1}. ${esc(q.q)}</p><div class="choices">${q.c.map((c,j)=>`<button data-sd="ans" data-j="${j}" class="${z.ans==null?"":j===q.a?"ok":j===z.ans?"ng":""}" ${z.ans!=null?"disabled":""}><b>${"アイウ"[j]}</b>${esc(c)}</button>`).join("")}</div>${z.ans!=null?`<div class="fb ${z.ans===q.a?"ok":"ng"}"><strong>${z.ans===q.a?"⭕ 正解！":"✖ 正解は「"+esc(q.c[q.a])+"」"}</strong><br>${esc(q.e)}　上のグラフの動きも見てみよう。</div><button class="btn fill" data-sd="qnext">${z.i+1<SDQUIZ.length?"次の予想へ":"結果を見る"}</button>`:""}</div>`}
 
+/* ===== テキスト・確認テストのPDF（print/ は src/make_print.py でつくる） ===== */
+const PRINTS=[["t","テキスト"],["k","確認テスト"]];
+const PARTS=[{id:"rinri",n:"倫理",a:1,b:9},{id:"seikei",n:"政治・経済",a:10,b:29}];
+const partRange=p=>`単元${p.a}〜${p.b}`;
+/* 体験版で開けない単元がふくまれる部分は出さない */
+const partOpen=p=>UNITS.some(u=>u.no===p.b);
+function printRows(id,name){return PRINTS.map(([k,n])=>{const f=`print/${k}${id}.pdf`,label=`${name}の${n}`;
+  return `<div class="prow"><b>${n}</b><a class="btn" href="${f}" target="_blank" rel="noopener" aria-label="${label}を閲覧">閲覧</a><button class="btn fill" data-act="print" data-f="${f}" aria-label="${label}を印刷">印刷</button></div>`}).join("")}
+const unitPrints=u=>printRows(pad(u.no),"単元"+u.no);
+const partPrints=p=>printRows("-"+p.id,p.n+"（"+partRange(p)+"）");
+function printCard(u){const p=PARTS.find(p=>u.no>=p.a&&u.no<=p.b);
+  return `<section class="card prints"><div class="pcols"><div><h3>単元${u.no}のプリント</h3>${unitPrints(u)}</div>${partOpen(p)?`<div><h3>${p.n}のまとめ<small>${partRange(p)}</small></h3>${partPrints(p)}</div>`:""}</div><button class="btn ghost" data-act="prints">全単元のプリント一覧</button></section>`}
+function openPrints(){
+  $("#popBox").innerHTML=`<h4 style="font-size:22px">テキスト・確認テスト</h4><p class="rd">「閲覧」は画面で見る、「印刷」は紙に出すボタンです。A4の大きさです。</p>
+  <div class="prints">${PARTS.filter(partOpen).map(p=>`<section><h5>${p.n}のまとめ<small>${partRange(p)}</small></h5>${partPrints(p)}</section>`).join("")}${UNITS.map(u=>`<section><h5>単元${u.no}　${esc(u.title)}</h5>${unitPrints(u)}</section>`).join("")}</div>
+  <div class="row pclose"><button class="btn fill" data-act="close">とじる</button></div>`;
+  $("#pop").classList.add("on");$("#popBox").scrollTop=0}
+/* スマホやタブレットは、ページからPDFを直接印刷できないので、PDFを開いてから印刷してもらう */
+const touchOS=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function printHelp(f){
+  $("#popBox").innerHTML=`<h4 style="font-size:22px">印刷のしかた</h4><ol class="phelp"><li>下の「PDFを開く」をおします。</li><li>開いた画面で、${touchOS?"共有ボタンやメニュー（︙）から「プリント」「印刷」":"プリンターのマーク"}を選びます。</li></ol>
+  <div class="row"><a class="btn fill" href="${f}" target="_blank" rel="noopener">PDFを開く</a><button class="btn ghost" data-act="close">とじる</button></div>`;
+  $("#pop").classList.add("on");$("#popBox").scrollTop=0}
+function printPdf(f){
+  if(touchOS||navigator.pdfViewerEnabled===false){printHelp(f);return}
+  const old=$("#printFrame");if(old)old.remove();
+  const fr=document.createElement("iframe");fr.id="printFrame";fr.title="印刷用";
+  fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){printHelp(f)}};
+  toast("印刷の準備をしています");fr.src=f;document.body.appendChild(fr)}
+
 const LAKE=[];
 const SEAS=[{n:"太平洋",lon:-150,lat:10},{n:"太平洋",lon:165,lat:5},{n:"大西洋",lon:-35,lat:25},{n:"インド洋",lon:78,lat:-12},{n:"地中海",lon:17,lat:34.8},{n:"北極海",lon:60,lat:77}];
 const px=(lon)=>(lon+180)*0.8, py=(lat)=>(90-lat)*1;
@@ -1066,7 +1106,7 @@ function illus(u){
    </details></section>`;
 }
 function flow(u){
-  return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
+  return head(u)+`<div class="catch">${esc(u.catch)}</div>`+printCard(u)+illus(u)+
   `<p class="howto">青い字が重要語句。右下の「青シート」で隠し、タップで1つずつめくれます。図の四角もタップできます。</p>`+
   u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${[].concat(s.img||[]).map(x=>`<img class="sumimg" data-act="zoom" src="${esc(x)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`).join("")}${talk(s.talk)}${s.p.map((p,i)=>`<p>${fmt(p)}</p>`+(s.figs&&s.figs[i]?figHtml(s.figs[i]):"")).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 四国めたんの解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button>`:""}</div></section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
@@ -1328,6 +1368,8 @@ document.addEventListener("click",e=>{
     case "tvoice":termVoice(d.t,el);return;
     case "rate":setGrade(u,d.g);render();toast(GMSG[d.g]);if(d.g==="a")burst(e.clientX,e.clientY);return;
     case "record":openRecord();return;
+    case "prints":openPrints();return;
+    case "print":printPdf(d.f);return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
     case "rmimg":try{localStorage.removeItem("koukyou:img:"+u.id)}catch(_){};render();return;

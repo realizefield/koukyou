@@ -32,3 +32,13 @@
 .kwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.kwg div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:1.6}.kwg small,.kwg span{display:block;font-size:14px}.kwg b{font-size:25px;color:var(--main)}
 .qexp{white-space:pre-line}
 footer{text-align:center;font-size:13px;color:var(--sub);padding:18px 0 40px;line-height:1.9}footer a{color:var(--main)}
+
+/* テキスト・確認テストのボタン */
+.prints h3{margin-top:0}.prints small{font-size:13px;font-weight:500;color:var(--sub);margin-left:8px}
+.pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 28px;margin-bottom:12px}
+.prow{display:flex;align-items:center;gap:8px;margin:8px 0}.prow b{flex:1;min-width:5.5em}
+.prow .btn,.prints a.btn,#popBox a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.prow .btn{flex:none;min-width:72px}
+#popBox .prints section{border-top:1px solid var(--line);padding:12px 0 6px}#popBox .prints h5{margin:0;font-size:16px;color:var(--main)}
+.pclose{position:sticky;bottom:0;justify-content:flex-end;background:var(--paper);padding:8px 0}
+.phelp{line-height:1.9;padding-left:1.4em}
+#printFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0}

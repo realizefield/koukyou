@@ -152,3 +152,33 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sd]");if(!
 function sdQuiz(){const z=sdS.quiz,q=SDQUIZ[z.i];
   $("#sdQuiz").innerHTML=!q?`<div class="fb ok"><strong>${SDQUIZ.length}問中 ${z.ok}問 正解！</strong><br>グラフを動かしながら、何度でもためしてみよう。</div><button class="btn secmini" data-sd="quiz">もう一度</button>`:
   `<div class="mtq"><p class="q">予想 ${z.i+1}. ${esc(q.q)}</p><div class="choices">${q.c.map((c,j)=>`<button data-sd="ans" data-j="${j}" class="${z.ans==null?"":j===q.a?"ok":j===z.ans?"ng":""}" ${z.ans!=null?"disabled":""}><b>${"アイウ"[j]}</b>${esc(c)}</button>`).join("")}</div>${z.ans!=null?`<div class="fb ${z.ans===q.a?"ok":"ng"}"><strong>${z.ans===q.a?"⭕ 正解！":"✖ 正解は「"+esc(q.c[q.a])+"」"}</strong><br>${esc(q.e)}　上のグラフの動きも見てみよう。</div><button class="btn fill" data-sd="qnext">${z.i+1<SDQUIZ.length?"次の予想へ":"結果を見る"}</button>`:""}</div>`}
+
+/* ===== テキスト・確認テストのPDF（print/ は src/make_print.py でつくる） ===== */
+const PRINTS=[["t","テキスト"],["k","確認テスト"]];
+const PARTS=[{id:"rinri",n:"倫理",a:1,b:9},{id:"seikei",n:"政治・経済",a:10,b:29}];
+const partRange=p=>`単元${p.a}〜${p.b}`;
+/* 体験版で開けない単元がふくまれる部分は出さない */
+const partOpen=p=>UNITS.some(u=>u.no===p.b);
+function printRows(id,name){return PRINTS.map(([k,n])=>{const f=`print/${k}${id}.pdf`,label=`${name}の${n}`;
+  return `<div class="prow"><b>${n}</b><a class="btn" href="${f}" target="_blank" rel="noopener" aria-label="${label}を閲覧">閲覧</a><button class="btn fill" data-act="print" data-f="${f}" aria-label="${label}を印刷">印刷</button></div>`}).join("")}
+const unitPrints=u=>printRows(pad(u.no),"単元"+u.no);
+const partPrints=p=>printRows("-"+p.id,p.n+"（"+partRange(p)+"）");
+function printCard(u){const p=PARTS.find(p=>u.no>=p.a&&u.no<=p.b);
+  return `<section class="card prints"><div class="pcols"><div><h3>単元${u.no}のプリント</h3>${unitPrints(u)}</div>${partOpen(p)?`<div><h3>${p.n}のまとめ<small>${partRange(p)}</small></h3>${partPrints(p)}</div>`:""}</div><button class="btn ghost" data-act="prints">全単元のプリント一覧</button></section>`}
+function openPrints(){
+  $("#popBox").innerHTML=`<h4 style="font-size:22px">テキスト・確認テスト</h4><p class="rd">「閲覧」は画面で見る、「印刷」は紙に出すボタンです。A4の大きさです。</p>
+  <div class="prints">${PARTS.filter(partOpen).map(p=>`<section><h5>${p.n}のまとめ<small>${partRange(p)}</small></h5>${partPrints(p)}</section>`).join("")}${UNITS.map(u=>`<section><h5>単元${u.no}　${esc(u.title)}</h5>${unitPrints(u)}</section>`).join("")}</div>
+  <div class="row pclose"><button class="btn fill" data-act="close">とじる</button></div>`;
+  $("#pop").classList.add("on");$("#popBox").scrollTop=0}
+/* スマホやタブレットは、ページからPDFを直接印刷できないので、PDFを開いてから印刷してもらう */
+const touchOS=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function printHelp(f){
+  $("#popBox").innerHTML=`<h4 style="font-size:22px">印刷のしかた</h4><ol class="phelp"><li>下の「PDFを開く」をおします。</li><li>開いた画面で、${touchOS?"共有ボタンやメニュー（︙）から「プリント」「印刷」":"プリンターのマーク"}を選びます。</li></ol>
+  <div class="row"><a class="btn fill" href="${f}" target="_blank" rel="noopener">PDFを開く</a><button class="btn ghost" data-act="close">とじる</button></div>`;
+  $("#pop").classList.add("on");$("#popBox").scrollTop=0}
+function printPdf(f){
+  if(touchOS||navigator.pdfViewerEnabled===false){printHelp(f);return}
+  const old=$("#printFrame");if(old)old.remove();
+  const fr=document.createElement("iframe");fr.id="printFrame";fr.title="印刷用";
+  fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){printHelp(f)}};
+  toast("印刷の準備をしています");fr.src=f;document.body.appendChild(fr)}

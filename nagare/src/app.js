@@ -46,7 +46,7 @@ function illus(u){
    </details></section>`;
 }
 function flow(u){
-  return head(u)+`<div class="catch">${esc(u.catch)}</div>`+illus(u)+
+  return head(u)+`<div class="catch">${esc(u.catch)}</div>`+printCard(u)+illus(u)+
   `<p class="howto">青い字が重要語句。右下の「青シート」で隠し、タップで1つずつめくれます。図の四角もタップできます。</p>`+
   u.flow.map((s,si)=>`<section class="card"><h3>${esc(s.h)}</h3>${[].concat(s.img||[]).map(x=>`<img class="sumimg" data-act="zoom" src="${esc(x)}" alt="${esc(s.imgAlt||"")}の図" loading="lazy">`).join("")}${talk(s.talk)}${s.p.map((p,i)=>`<p>${fmt(p)}</p>`+(s.figs&&s.figs[i]?figHtml(s.figs[i]):"")).join("")}${talk(s.talk2)}${s.point?`<div class="point">${fmt(s.point)}</div>`:""}${s.exam?`<div class="exam">${fmt(s.exam)}</div>`:""}${kpTable(s)}<div class="secbtns"><button class="btn vobtn" data-act="voice" data-sec="${si}">🔊 四国めたんの解説</button>${secQs(u,s).length>=2?`<button class="btn secmini" data-act="mini" data-sec="${si}">${esc(s.h.charAt(0))} のミニテスト</button>`:""}</div></section>`).join("")+
   (u.tables||[]).map(t=>`<section class="card"><h3>${esc(t.title)}</h3>${t.img&&typeof IMG!=="undefined"&&IMG[t.img]?`<p class="howto" style="margin:0">画像をタップすると大きく見られます。</p><img class="sumimg" data-act="zoom" src="${IMG[t.img]}" alt="${esc(t.title)}のイラスト" loading="lazy">`:""}<div class="scroll"><table><thead><tr>${t.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`).join("")+
@@ -308,6 +308,8 @@ document.addEventListener("click",e=>{
     case "tvoice":termVoice(d.t,el);return;
     case "rate":setGrade(u,d.g);render();toast(GMSG[d.g]);if(d.g==="a")burst(e.clientX,e.clientY);return;
     case "record":openRecord();return;
+    case "prints":openPrints();return;
+    case "print":printPdf(d.f);return;
     case "zoom":$("#popBox").innerHTML=`<div style="overflow:auto;max-height:72vh;border-radius:10px"><img src="${el.src}" alt="" style="width:200%;max-width:none;display:block"></div><p class="howto">指で動かして見られます。</p><div class="row" style="justify-content:flex-end"><button class="btn fill" data-act="close">とじる</button></div>`;$("#pop").classList.add("on");return;
     case "copy":navigator.clipboard.writeText(u.illust.prompt).then(()=>toast("コピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。長押しでコピーしてください")});return;
     case "rmimg":try{localStorage.removeItem("koukyou:img:"+u.id)}catch(_){};render();return;
