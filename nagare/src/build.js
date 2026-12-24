@@ -1,5 +1,5 @@
 /* 使い方： node nagare/src/build.js
-   units/*.txt（本文）と、旧サイトの練習問題・確認問題から nagare/index.html をつくる。
+   units/*.txt（本文）と quiz-old.json（以前の公共の練習問題・確認問題）から nagare/index.html をつくる。
    units の書き方：
      # 番号|単元名|短い名前|分野|はじめの文|流れ;流れ;…
      Y 年|できごと        … 年表        = 見出し         … カードの始まり
@@ -8,7 +8,7 @@
      T 語句|よみ|種類|年|説明|ひとこと|関連語句,…    N 考える問題|正解|誤り|誤り|誤り|解説
    本文の中の [[語句]] は青シートで隠れる重要語句、[[表示=語句]] は表示を変えたいとき。 */
 const fs=require("fs"),path=require("path");
-const S=__dirname,OUT=path.join(S,".."),OLD=path.join(S,"../..");
+const S=__dirname,OUT=path.join(S,"..");
 const rd=f=>fs.readFileSync(path.join(S,f),"utf8");
 const CAT={人:"人物",出:"出来事",語:"語句",制:"制度",著:"著作",場:"場所"};
 const LESSON=["ch1_l1","ch1_l2","ch1_l3","ch2_l1","ch2_l2","ch2_l3",0,0,0,"ch3_l1","ch3_l2","ch3_l3","g4_l1","g4_l2","g4_l3","g5_l1","g5_l2","g5_l3","g5_l4","ch4_l1","g6_l1","g6_l2","g6_l3","g6_l4","g7_l1","g7_l2","g8_l1","g8_l2","g8_l3"];
@@ -44,21 +44,21 @@ const FIX=[[/国民投票で有権者の過半数の賛成/g,"国民投票で有
  [/ジョン=スチュアート=ミル/g,"ジョン＝スチュアート＝ミル"],[/アダム=スミス/g,"アダム＝スミス"]];
 const fix=s=>FIX.reduce((a,[p,r])=>a.replace(p,r),s);
 const tx=h=>h.replace(/<br\s*\/?>/g,"\n").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/[ \t\r]*\n\s*/g,"\n").trim();
-function oldQuiz(f){const h=fs.readFileSync(path.join(OLD,f),"utf8"),out=[];
-  for(const b of h.split(/<div class="(?:minitest|q-card)">/).slice(1)){
-    const q=b.match(/class="(?:q-stem|mt-stem)">([\s\S]*?)<\/div>/),e=b.match(/class="(?:q-exp|mt-exp)">([\s\S]*?)<\/div>/);if(!q||!e)continue;
-    const cs=[...b.matchAll(/<button class="(?:q-c|mt-c)"([^>]*)>[\s\S]*?class="(?:choice-text|ct)">([\s\S]*?)<\/span><\/button>/g)].map(m=>({ok:/data-correct/.test(m[1]),t:fix(tx(m[2]))}));
+const OLDQ=JSON.parse(rd("quiz-old.json"));
+function oldQuiz(f){const out=[];
+  for(const b of OLDQ[f]||[]){
+    const cs=b.c.map(x=>({ok:x.ok,t:fix(tx(x.t))}));
     const a=cs.findIndex(x=>x.ok);if(a<0||cs.length!==4){err("問題を読めない "+f);continue}
-    let ex=fix(tx(e[1])).replace(/^正解は[ア-エ]です。\s*/,"").replace(/^[ア-エ][：:]\s*/,"");
+    let ex=fix(tx(b.e)).replace(/^正解は[ア-エ]です。\s*/,"").replace(/^[ア-エ][：:]\s*/,"");
     if(ex==="")ex="正解は「"+cs[a].t+"」です。";
-    const stem=fix(tx(q[1]).replace(/^問\s*\d+/,"").trim()).replace(/\s*(?=[①②③④])/g,"\n");
+    const stem=fix(tx(b.q)).replace(/\s*(?=[①②③④])/g,"\n");
     const o={q:stem,c:[cs[a].t,...cs.filter((_,i)=>i!==a).map(x=>x.t)],e:ex};
     if(/^[①②③④]/.test(cs[a].t)||/①/.test(stem)){o.t="n";o.fixed=1;o.a=a;o.c=cs.map(x=>x.t)}
     out.push(o)}
   return out}
 UNITS.forEach((v,i)=>{
   const l=LESSON[i],seen=new Set();
-  if(l)for(const s of["_check","_practice",""])for(const q of oldQuiz(`c02_${l}${s}.html`)){const key=q.fixed?q.q:q.c[0];if(seen.has(key))continue;seen.add(key);v.quiz.push(q)}
+  if(l)for(const s of["_check","_practice",""])for(const q of oldQuiz(l+s)){const key=q.fixed?q.q:q.c[0];if(seen.has(key))continue;seen.add(key);v.quiz.push(q)}
   else{ /* 東洋の思想は、語句の説明から一問一答をつくる */
     const ks=Object.keys(TERMS).filter(k=>TERMS[k].u===v.no);
     ks.forEach((k,n)=>{const t=TERMS[k],same=ks.filter(x=>x!==k&&TERMS[x].c===t.c&&!x.includes(k)&&!k.includes(x)),o=(same.length>2?same:ks.filter(x=>x!==k&&!x.includes(k)&&!k.includes(x)));
